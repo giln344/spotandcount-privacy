@@ -1,0 +1,56 @@
+<!doctype html>
+<!--
+  "Get the game" page for one-link bios (TikTok): Android phones go straight to Google Play, iPhones to the App Store,
+  everything else sees both buttons. Meant for https://giln344.github.io/spotandcount-privacy/get/?src=tiktok
+  (copy this folder into the public spotandcount-privacy repo ONLY after the owner's OK). No cookies, no analytics, no other hosts.
+  Before the App Store version is live keep IOS_ID = '': iPhones then see "Coming soon to iPhone" and no App Store button.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spot &amp; Count</title>
+<meta name="description" content="Find hidden things in 3D. Spot the difference. 100 levels in 5 worlds.">
+<link rel="icon" href="icon-512.png">
+<style>
+  :root { --ink: #2b2135; --gold: #ffc933; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 32px 16px; color: #fff; text-align: center;
+    font: 600 18px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: radial-gradient(circle at 12% 6%, #9a6be0 0, transparent 45%), radial-gradient(circle at 92% 96%, #3f2275 0, transparent 50%), #7341b8; }
+  main { width: 100%; max-width: 420px; }
+  img { width: 140px; height: 140px; border-radius: 32px; box-shadow: 0 10px 0 #4e2a85; }
+  h1 { margin: 22px 0 6px; font-size: 40px; line-height: 1.1; }
+  h1 em { font-style: normal; color: var(--gold); }
+  p { margin: 0 0 26px; opacity: .95; }
+  a.btn { display: block; margin: 12px 0; padding: 16px; border-radius: 16px; background: #fff; color: var(--ink); text-decoration: none; font-size: 20px; font-weight: 700; }
+  a.btn:focus-visible { outline: 4px solid var(--gold); outline-offset: 3px; }
+  .soon { margin-top: 14px; color: var(--gold); }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <img src="icon-512.png" alt="Spot &amp; Count app icon: a red gummy bear with a magnifying glass">
+  <h1>Spot <em>&amp;</em> Count</h1>
+  <p>Find hidden things in 3D. Spot the difference.<br>100 levels in 5 worlds.</p>
+  <a class="btn" id="play" href="https://play.google.com/store/apps/details?id=com.blinkwise.spotandcount">Get it on Google Play</a>
+  <a class="btn" id="ios" href="#" hidden>Download on the App Store</a>
+  <div class="soon" id="soon" hidden>Coming soon to iPhone</div>
+</main>
+<script>
+  const IOS_ID = '6820893912'; // numeric Apple ID from App Store Connect → App Information; '' until the App Store version is live
+  const q = new URLSearchParams(location.search), clean = (v, d) => (v || d).toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 20) || d;
+  const src = clean(q.get('src'), 'link'), medium = clean(q.get('m'), 'bio'); // ads: ?src=instagram&m=paid
+  const play = `https://play.google.com/store/apps/details?id=com.blinkwise.spotandcount&referrer=${encodeURIComponent(`utm_source=${src}&utm_medium=${medium}`)}`;
+  const ios = IOS_ID && `https://apps.apple.com/app/id${IOS_ID}`;
+  const ua = navigator.userAgent, android = /Android/i.test(ua), iphone = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  document.getElementById('play').href = play;
+  if (ios) { const b = document.getElementById('ios'); b.href = ios; b.hidden = false; }
+  else if (iphone) document.getElementById('soon').hidden = false;
+  // bio links go straight to the store; ad traffic (m=paid) lands on the page itself, because Meta refuses ads whose link ends in an app store
+  if (medium !== 'paid' && android) location.replace(play);
+  else if (medium !== 'paid' && iphone && ios) location.replace(ios);
+</script>
+</body>
+</html>
